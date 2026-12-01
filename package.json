@@ -91,7 +91,7 @@
     "@napi-rs/canvas": "1.0.9",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
-    "@sentry/nextjs": "11.0.0",
+    "@sentry/nextjs": "11.21.0",
     "@stripe/react-stripe-js": "6.10.0",
     "@stripe/stripe-js": "9.16.0",
     "@tesseract.js-data/eng": "1.0.0",
