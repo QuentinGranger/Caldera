@@ -85,7 +85,7 @@ async function claim(emailId?: string) {
     const candidates = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM "EmailDelivery" WHERE ((${emailId ?? null}::uuid IS NULL) OR id = ${emailId ?? null}::uuid)
       AND "retryBlocked" = false AND "attemptCount" < ${MAX_EMAIL_ATTEMPTS}
-      AND ((status IN ('PENDING', 'FAILED') AND "nextAttemptAt" <= NOW()) OR (status = 'SENDING' AND "leaseUntil" < NOW()))
+      AND ((status IN ('PENDING', 'FAILED') AND "nextAttemptAt" <= (NOW() AT TIME ZONE 'UTC')) OR (status = 'SENDING' AND "leaseUntil" < (NOW() AT TIME ZONE 'UTC')))
       ORDER BY "createdAt", id FOR UPDATE SKIP LOCKED LIMIT 1`;
     if (!candidates[0]) return null;
     const email = await tx.emailDelivery.findUniqueOrThrow({

@@ -70,7 +70,14 @@ function linesOf(words: Word[]): Line[] {
       const last = cells.at(-1);
       // Words of one cell are closer than the gap between two columns.
       if (last && word.left - last.right < size * 1.1) {
-        last.text = `${last.text} ${word.text.trim()}`;
+        // OCR occasionally splits one printed SKU at the hyphen. Rejoin only
+        // touching glyphs, preserving real spaces between separate words.
+        const splitAtHyphen =
+          word.confidence !== undefined &&
+          word.left - last.right < size * 0.2 &&
+          ((/^[A-Z0-9]+$/.test(last.text) && /^-\d/.test(word.text.trim())) ||
+            (/^[A-Z0-9]+-$/.test(last.text) && /^\d/.test(word.text.trim())));
+        last.text += (splitAtHyphen ? '' : ' ') + word.text.trim();
         last.right = Math.max(last.right, word.left + word.width);
       } else
         cells.push({

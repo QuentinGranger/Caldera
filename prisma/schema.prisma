@@ -957,7 +957,7 @@ model EmailDelivery {
   envelope          Json?
   attemptCount      Int         @default(0)
   firstAttemptAt    DateTime?
-  nextAttemptAt     DateTime    @default(now())
+  nextAttemptAt     DateTime    @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
   leaseUntil        DateTime?
   leaseToken        String?     @db.Uuid
   retryBlocked      Boolean     @default(false)
@@ -1135,7 +1135,7 @@ model StockAlert {
   confirmationExpiresAt DateTime?
   confirmedAt           DateTime?
   attemptCount          Int              @default(0)
-  nextAttemptAt         DateTime         @default(now())
+  nextAttemptAt         DateTime         @default(dbgenerated("(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')"))
   leaseUntil            DateTime?
   lastError             String?
   providerMessageId     String?
