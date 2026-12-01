@@ -5,3 +5,11 @@
 
 # Identifiants et état gérés par le CLI Stripe Projects.
 .projects/
+
+# Fichiers locaux privés exclus aussi des déploiements par CLI.
+**/[Pp]rojet_[Ss]tatuts*.pdf
+**/[Ss]tatuts*.pdf
+.data/
+secrets/
+*.key
+*.pem
