@@ -6,9 +6,17 @@ export function stripQuery(value: string) {
   return value.replace(/[?#][^\s"']*/g, '');
 }
 
-const urlKeys = ['url', 'from', 'to', 'http.url', 'url.full', 'http.query'];
+const urlKeys = ['url', 'from', 'to', 'http.url', 'url.full'];
 const sensitiveKey =
   /(^|[._-])(token|secret|password|authorization|cookie|api[_-]?key|session|access)([._-]|$)/i;
+
+function isSensitiveField(key: string) {
+  const name = key.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+  return (
+    ['http.query', 'url.query', 'query_string'].includes(name) ||
+    sensitiveKey.test(name)
+  );
+}
 
 function scrubData(
   data: Record<string, unknown> | undefined,
@@ -18,7 +26,7 @@ function scrubData(
   if (!data || seen.has(data)) return;
   seen.add(data);
   for (const key of Object.keys(data)) {
-    if (key === 'url.query' || sensitiveKey.test(key)) {
+    if (isSensitiveField(key)) {
       delete data[key];
     } else if (urlKeys.includes(key) && typeof data[key] === 'string') {
       data[key] = stripQuery(data[key]);
@@ -65,7 +73,7 @@ export function scrubEvent<T extends Event>(event: T): T {
   }
   if (event.tags) {
     for (const name of Object.keys(event.tags)) {
-      if (sensitiveKey.test(name)) delete event.tags[name];
+      if (isSensitiveField(name)) delete event.tags[name];
       else if (typeof event.tags[name] === 'string')
         event.tags[name] = stripQuery(event.tags[name]);
     }

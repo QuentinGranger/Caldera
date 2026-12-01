@@ -11,6 +11,26 @@ const order =
   'https://lesterresdecaldera.fr/commande/0f7c2f4e?access=1790000000.abcdef';
 const stripe =
   'https://lesterresdecaldera.fr/commande/0f7c2f4e?payment_intent=pi_1&payment_intent_client_secret=pi_1_secret_x&redirect_status=succeeded';
+test('les attributs de requête bruts et les secrets camelCase sont supprimés', () => {
+  const event: Event = {
+    tags: {
+      'http.query': 'private=value',
+      clientSecret: 'private',
+      release: '1',
+    },
+    contexts: {
+      traceDetails: {
+        accessToken: 'private',
+        queryString: 'private=value',
+        method: 'GET',
+      },
+    },
+  };
+  scrubEvent(event);
+  assert.deepEqual(event.tags, { release: '1' });
+  assert.deepEqual(event.contexts?.traceDetails, { method: 'GET' });
+});
+
 test('URL : jeton de commande et secret Stripe retirés', () => {
   assert.equal(
     stripQuery(order),
@@ -238,10 +258,9 @@ test('410 : guides et termes retirés, sans lecture réseau', async () => {
       assert.ok(body.includes('href="/guides"'), path);
     }
     const live = await proxy(
-      new NextRequest(
-        'http://localhost/guides/proteger-ses-cartes',
-        { headers: { host: 'localhost' } },
-      ),
+      new NextRequest('http://localhost/guides/proteger-ses-cartes', {
+        headers: { host: 'localhost' },
+      }),
     );
     assert.notEqual(live.status, 410);
   } finally {
