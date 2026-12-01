@@ -2,7 +2,12 @@
 // and OCR alike: lines from vertical positions, cells from gaps, columns
 // from the header line. Each page gets a confidence score; a page that does
 // not look like a table is never guessed. Pure module.
-import { isKnownHeader, normalizeHeader } from './fields';
+import {
+  FIELD_BY_KEY,
+  isKnownHeader,
+  normalizeHeader,
+  sameCompactHeader,
+} from './fields';
 import type { ExtractedTable, TableRow } from './table';
 
 export type Word = {
@@ -70,14 +75,7 @@ function linesOf(words: Word[]): Line[] {
       const last = cells.at(-1);
       // Words of one cell are closer than the gap between two columns.
       if (last && word.left - last.right < size * 1.1) {
-        // OCR occasionally splits one printed SKU at the hyphen. Rejoin only
-        // touching glyphs, preserving real spaces between separate words.
-        const splitAtHyphen =
-          word.confidence !== undefined &&
-          word.left - last.right < size * 0.2 &&
-          ((/^[A-Z0-9]+$/.test(last.text) && /^-\d/.test(word.text.trim())) ||
-            (/^[A-Z0-9]+-$/.test(last.text) && /^\d/.test(word.text.trim())));
-        last.text += (splitAtHyphen ? '' : ' ') + word.text.trim();
+        last.text = `${last.text} ${word.text.trim()}`;
         last.right = Math.max(last.right, word.left + word.width);
       } else
         cells.push({
@@ -193,6 +191,14 @@ export function tableFromPages(pages: readonly PageInput[]): {
     }
     const pageSpans = spans;
     const first = header >= 0 ? header + 1 : 0;
+    const ocr = words.filter((word) => word.confidence !== undefined);
+    const skuColumn = ocr.length
+      ? columns.findIndex((column) =>
+          FIELD_BY_KEY.supplierSku.synonyms.some((name) =>
+            sameCompactHeader(normalizeHeader(column), name),
+          ),
+        )
+      : -1;
     let dataLines = 0;
     let filledLines = 0;
     let insideCells = 0;
@@ -208,6 +214,12 @@ export function tableFromPages(pages: readonly PageInput[]): {
         totalCells++;
         if (inside) insideCells++;
       }
+      // Scans can split an alphanumeric reference on either side of the dash.
+      if (skuColumn >= 0)
+        values[skuColumn] = values[skuColumn]!.replace(
+          /^([A-Z0-9]+)\s*-\s*(\d+)$/,
+          '$1-$2',
+        );
       const filled = values.filter(Boolean).length;
       const previous = pageRows.at(-1);
       // A single text cell under a text column: the previous row wraps.
@@ -229,7 +241,6 @@ export function tableFromPages(pages: readonly PageInput[]): {
         cells: values,
       });
     });
-    const ocr = words.filter((word) => word.confidence !== undefined);
     const ocrFactor = ocr.length
       ? Math.min(1, median(ocr.map((word) => word.confidence!)) / 90)
       : 1;
