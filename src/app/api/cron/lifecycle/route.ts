@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   const headers = { 'Cache-Control': 'no-store' };
   const secrets = [
     cronSecret(process.env.LIFECYCLE_CRON_SECRET),
-    cronSecret(),
+    cronSecret(process.env.CRON_SECRET),
   ].filter((value): value is string => Boolean(value));
   if (!secrets.length)
     return Response.json(
