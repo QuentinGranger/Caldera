@@ -63,8 +63,8 @@ async function claim() {
       JOIN "Category" AS category ON category.id = product."categoryId"
       LEFT JOIN "TcgSet" AS tcg ON tcg.id = product."tcgSetId"
       LEFT JOIN "Game" AS game ON game.id = product."gameId"
-      WHERE ((alert.status = 'ACTIVE'::"StockAlertStatus" AND alert."nextAttemptAt" <= NOW())
-          OR (alert.status = 'SENDING'::"StockAlertStatus" AND alert."leaseUntil" < NOW()))
+      WHERE ((alert.status = 'ACTIVE'::"StockAlertStatus" AND alert."nextAttemptAt" <= (NOW() AT TIME ZONE 'UTC'))
+          OR (alert.status = 'SENDING'::"StockAlertStatus" AND alert."leaseUntil" < (NOW() AT TIME ZONE 'UTC')))
         AND alert."attemptCount" < ${MAX_STOCK_ALERT_ATTEMPTS}
         AND variant."isActive" AND variant."availableQuantity" > 0
         AND product.status = 'ACTIVE'::"ProductStatus" AND category."isActive"

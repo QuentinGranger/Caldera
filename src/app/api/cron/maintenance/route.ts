@@ -10,7 +10,7 @@ export const maxDuration = 60;
 const headers = { 'Cache-Control': 'no-store' };
 
 export async function GET(request: Request) {
-  const secret = cronSecret();
+  const secret = cronSecret(process.env.CRON_SECRET);
   if (!secret) {
     console.error(
       JSON.stringify({ scope: 'maintenance', action: 'cron_secret_missing' }),
