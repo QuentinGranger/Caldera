@@ -72,7 +72,8 @@ function buildCeoBrief(input, now = new Date()) {
   const urgencies = [];
   const daily = object(input.finance);
   const finance =
-    daily?.sales_source_connected === true && daily.date === salesDate
+    daily?.sales_source_connected === true && daily.date === salesDate &&
+    Number.isInteger(daily.paid_orders) && daily.paid_orders >= 0
       ? daily
       : null;
   const anomaly = edition(input.anomalies);
@@ -93,14 +94,14 @@ function buildCeoBrief(input, now = new Date()) {
   const orders =
     ops?.schema === 1 &&
     age(ops.asOf) < 0.1 &&
-    orderKeys.every((key) => Number.isInteger(ops[key]))
+    orderKeys.every((key) => Number.isInteger(ops[key]) && ops[key] >= 0)
       ? ops
       : null;
 
-  if (!orders && !finance)
-    urgencies.push(
-      'Données Caldera indisponibles pour les commandes et les ventes. Vérifier l’accès à la base de la boutique.',
-    );
+  // A normal edition requires both live sources, including on days with zero sales.
+  if (!orders || !finance) {
+    return { publication: 'suspendue', date, salesDate, generatedAt };
+  }
 
   if (orders) {
     if (
@@ -310,6 +311,7 @@ function buildCeoBrief(input, now = new Date()) {
   };
   return {
     date,
+    publication: 'autorisée',
     archiveKey: 'daily:' + date.slice(-2),
     generatedAt,
     status,
