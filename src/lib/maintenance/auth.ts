@@ -3,7 +3,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 /** Vercel recommends a random value of at least 16 characters. */
 export const MIN_CRON_SECRET_LENGTH = 16;
 
-export function cronSecret(value = process.env.CRON_SECRET) {
+export function cronSecret(value: string | undefined) {
   return value && value.length >= MIN_CRON_SECRET_LENGTH ? value : null;
 }
 

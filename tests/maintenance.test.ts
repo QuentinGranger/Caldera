@@ -22,7 +22,11 @@ function logs(calls: { arguments: unknown[] }[]) {
     (call) => JSON.parse(String(call.arguments[0])) as Record<string, unknown>,
   );
 }
-test('secret cron : absent ou trop court refusé', () => {
+test('un secret de service absent ne reprend pas le secret du planificateur', (t) => {
+  process.env.CRON_SECRET = secret;
+  t.after(() => {
+    delete process.env.CRON_SECRET;
+  });
   assert.equal(cronSecret(undefined), null);
   assert.equal(cronSecret(''), null);
   assert.equal(cronSecret('x'.repeat(15)), null);

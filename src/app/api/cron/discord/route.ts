@@ -11,7 +11,7 @@ const headers = {
 };
 export async function GET(request: Request) {
   const secrets = [
-    cronSecret(),
+    cronSecret(process.env.CRON_SECRET),
     cronSecret(process.env.DISCORD_WORKER_SECRET),
   ].filter((s): s is string => Boolean(s));
   if (!secrets.length)
