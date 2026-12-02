@@ -24,3 +24,7 @@ secrets/
 .env
 .env.*
 !.env.example
+
+# Documents juridiques privés du dirigeant
+/[Pp]rojet_[Ss]tatuts*.pdf
+/[Ss]tatuts*.pdf

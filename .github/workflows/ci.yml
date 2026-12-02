@@ -101,6 +101,12 @@ jobs:
           --test-concurrency=1
           $(ls tests/*.test.ts | grep -v -- '-http.test.ts')
 
+      - name: Reprises des notifications avec une session PostgreSQL Europe/Paris
+        run: |
+          DATABASE_URL="${DATABASE_URL}?options=-c%20timezone%3DEurope%2FParis" \
+            node --conditions=react-server --import tsx --test --test-concurrency=1 \
+            tests/fulfillment-db.test.ts tests/stock-alerts-db.test.ts
+
       - name: Build de production
         run: npm run build
 
